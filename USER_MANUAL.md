@@ -2,6 +2,17 @@
 
 Use `main` for all current work. Follow the [README](README.md) for installation. The [legacy archive](../../tree/legacy) indexes old revisions and includes the historical manual. Use a separate worktree for earlier results because filenames overlap across versions.
 
+## What to run
+
+Run only [FSBI_Inflation_Trading_Pipeline.ipynb](FSBI_Inflation_Trading_Pipeline.ipynb) from the repository root, then launch [the dashboard](dashboard/app.py). The earlier prep, modeling and trading notebooks are available in [legacy](../../tree/legacy). Their monthly panels and forecast files are unnecessary for this workflow.
+
+| Stage | Files | How to obtain them |
+| --- | --- | --- |
+| Raw inputs | `Data/Non Inflation Adjusted.csv` and optional `Data/Inflation Adjusted.csv` | Both come directly from Fiserv and are included in the repository. See [Update the data](README.md#update-the-data) for replacements. |
+| Prepared data | `Data/processed/fsbi_macro_dataset.csv` and `Data/processed/data_dictionary.csv` | The notebook builds the panel and dictionary from the nominal export and external data. |
+| Dashboard | `Data/processed/dashboard/` | Section 7 writes the bundle that Streamlit reads. |
+| Error reports | `Data/processed/prediction_errors/` | Section 8 writes the workbook and CSV tables for offline review. |
+
 ## Monthly pipeline
 
 ### Setup and monthly refresh
@@ -70,35 +81,17 @@ Section 8 writes `prediction_error_tables.xlsx` and corresponding nonempty CSVs.
 
 Signed errors here use forecast minus actual. Trade APE is computed only when the absolute realized return is at least 0.25%. The error reports' YoY bridge compounds MoM with prior growth, while the dashboard history export uses lagged index levels from the latest-vintage series. Match the bridge and evaluation sample before comparing YoY values across the two exports.
 
-## Cleveland nowcast experiments
-
-Run from `eda/` with the same environment and root API key. The first notebook reads the shared `../Data/Non Inflation Adjusted.csv`. Paths in the table are relative to `eda/`. Regenerate all outputs in order whenever the nominal input changes.
-
-**Run order** is `01_phase1-2_data_prep_eda.ipynb` → `02_phase3_models.ipynb` → `Research and Trading Implementations.ipynb`.
-
-| Producer | Writes | Consumer and meaning |
-| --- | --- | --- |
-| Phase 1–2 prep/EDA | `data/processed/integrated_monthly.csv` | Phase 3 and the trading notebook. Contains national FSBI, sector/state breadth, aligned macro levels, FSBI SA log MoM changes, inflation growth, Cleveland nowcast snapshots, release dates, first prints, surprises and YoY bridge inputs. |
-| Phase 1–2 prep/EDA | `data/processed/data_dictionary.csv` | Human interpretation of the panel. Includes source and base series, transformation, breadth universe, coverage, monthly aggregation, retrieval timestamp and availability. |
-| Phase 3, Track A | `data/processed/runs_a.pkl`, `data/processed/runs_a_yoy.pkl` | Trading notebook reads outright predictions by target and model for MoM and YoY. |
-| Phase 3, Track B | `data/processed/runs_b.pkl`, `data/processed/runs_b_yoy.pkl` | Later trading cells load surprise predictions and add the nowcast back to obtain expected inflation. |
-| Trading notebook | `data/processed/kalshi_ladder.csv`, `data/processed/kalshi_implied.csv` | Strike-level prices and derived monthly expectations, reloaded by the same notebook. Raw API responses are cached under `data/cache/kalshi/`. |
-
-The prep notebook models headline CPI, core CPI and core PCE. Columns ending in `_nowcast_fsbi` reflect the FSBI cutoff and `_nowcast_final` use later pre-release information. The surprise target is first print minus the corresponding nowcast. The YoY bridge uses separate CPI and core PCE conventions, with CPI based on NSA YoY and the core PCE first-print calculation drawing on vintages. Inspect the bridge inputs before substituting another inflation series.
-
-Phase 3 builds macro features as known at the modeled decision date where vintage data are used. It expands the training window from a minimum of 24 months and compares baseline, sparse linear, tree and time-series models. The design cutoff is March 2025 and the COVID exclusion is March 2020 through June 2021. Trading uses pre-holdout predictions, defaults to `Lasso (wide, ≤5)` for outright CPI and uses `ARIMAX(1,0,1)` in the surprise-contract experiments. The Kalshi build starts in 2022 and its quote rules include a minimum strike count and a spread test. Use `REFRESH_KALSHI` to explicitly rebuild the derived files. Backtests, bootstrap or permutation diagnostics, spread simulations and plots are primarily notebook outputs.
-
 ## Sources and date conventions
 
 | Source | Role in this repository |
 | --- | --- |
 | Fiserv FSBI | Monthly sales and transaction indexes by geography, sector and subsector. The national total is `geo=US, sector=ALL, subsector=ALL`. Ticket indexes generally use `100 × sales index / transaction index`. |
-| FRED / ALFRED | CPI, PCE prices, component prices, retail sales, jobs, rates, breakevens and other macro series. Latest observations support descriptive and some market features. Vintage observations and release dates support first-print targets and as-of features. The four-target notebooks map CPI, core CPI, PCE and core PCE to `CPIAUCSL`, `CPILFESL`, `PCEPI` and `PCEPILFE`. |
-| Cleveland Fed | Historical monthly inflation nowcast chart JSON. Research notebooks use observations aligned to their FSBI cutoff and, where applicable, a separate last pre-release observation. |
-| Kalshi | CPI contract markets and historical candles. Research notebooks infer market expectations from threshold quotes and, in some variants, simulate contract fills and settlement. Coverage depends on month, market, strikes and available quotes. |
+| FRED / ALFRED | CPI, PCE prices, component prices, retail sales, jobs, rates, breakevens and other macro series. Latest observations support descriptive and some market features. Vintage observations and release dates support first-print targets and as-of features. The pipeline maps CPI, core CPI, PCE and core PCE to `CPIAUCSL`, `CPILFESL`, `PCEPI` and `PCEPILFE`. |
+| Cleveland Fed | Historical monthly inflation nowcast chart JSON. The pipeline uses observations aligned to their FSBI cutoff and, where applicable, a separate last pre-release observation. |
+| Kalshi | CPI contract markets and historical candles. The pipeline infers market expectations from threshold quotes and simulates contract fills and settlement. Coverage depends on month, market, strikes and available quotes. |
 | Yahoo Finance | Daily price history via `yfinance` supports event windows and portfolio returns. |
 
-A monthly `date` generally identifies the **economic reference month**, written as a month-start timestamp. FSBI for that month is read in the following month. Keep the FSBI observation date, inflation release date and market entry or exit date separate. The notebooks use day 6 of the following month as an FSBI proxy. The pipeline can substitute supplied publication dates and maps price events to trading sessions.
+A monthly `date` generally identifies the **economic reference month**, written as a month-start timestamp. FSBI for that month is read in the following month. Keep the FSBI observation date, inflation release date and market entry or exit date separate. The pipeline uses day 6 of the following month as an FSBI proxy. The pipeline can substitute supplied publication dates and maps price events to trading sessions.
 
 MoM means month-over-month, YoY means year-over-year, and pp means percentage points. A column containing an index level, a growth rate expressed as a percent, a return stored as a decimal, and contract P&L in dollars can all appear in the same research run. Preserve the file's unit when comparing or joining series.
 

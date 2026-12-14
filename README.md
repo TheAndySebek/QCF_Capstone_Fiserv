@@ -19,8 +19,10 @@ Replace `Data/Non Inflation Adjusted.csv` with the nominal export and rerun the 
 
 Download from the [Fiserv Data Files](https://gtvault.sharepoint.com/:f:/s/QCFCapstoneProject/IgBJhMusrtuSR48CSwET4j6fAWIUO6DxhJSeRxZtfM3qBWE?e=EJ1Bui) folder (GT login) or [Fiserv](https://fsbi.fiservapps.com). Select all data types, January 2019 through the latest month, with SA and NSA enabled. Download with inflation adjustment off for nominal and on for adjusted.
 
-## Explore the research
+## Earlier research
 
-The pipeline includes EDA. For separate Cleveland nowcast experiments, follow the [EDA instructions](USER_MANUAL.md#cleveland-nowcast-experiments) in [eda/](eda/). These notebooks have their own outputs and can run independently of the dashboard.
+The single pipeline notebook handles data preparation, exploratory analysis, forecasting, trading simulations and dashboard exports. Start with the raw Fiserv downloads above. You can skip all historical notebooks.
+
+The [legacy archive](../../tree/legacy) contains the [standalone EDA and trading experiments](../../tree/legacy/eda) and instructions for retrieving earlier versions.
 
 Earlier cohorts shared [Team 2](https://github.gatech.edu/kpang30/Fiserv-Team-2) and [Team 3](https://github.com/parkeross/Team_3_Fiserv).
