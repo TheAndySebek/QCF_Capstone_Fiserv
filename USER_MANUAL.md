@@ -2,6 +2,18 @@
 
 Use `main` for all current work. Follow the [README](README.md) for installation. The [legacy archive](../../tree/legacy) indexes old revisions and includes the historical manual. Use a separate worktree for earlier results because filenames overlap across versions.
 
+## Read the dashboard
+
+| Page | Question | What to check |
+| --- | --- | --- |
+| Overview | Which release am I reviewing? | Confirm the FSBI reference month and release calendar. |
+| FSBI Data Explorer | What drove the sales change? | Compare sales, transaction volume and average ticket for the same geography and sector. |
+| Inflation Forecasts | Does FSBI improve the estimate? | Compare the same inflation series, horizon and months against the benchmark. Check the sample size and availability of actuals. |
+| Trading Strategies | How did a simulated rule perform? | Compare returns, drawdowns and costs. Separate model design from held-out results. |
+| Signal Lab | How sensitive is the result to timing? | Check the signal, asset and event window together. |
+
+A nowcast estimates a reference month before the official figure is published. The first print is the initial published value. A forecast can appear before its error is measurable. Strategy results are historical simulations. The application does not execute trades.
+
 ## What to run
 
 Run only [FSBI_Inflation_Trading_Pipeline.ipynb](FSBI_Inflation_Trading_Pipeline.ipynb) from the repository root, then launch [the dashboard](dashboard/app.py). The earlier prep, modeling and trading notebooks are available in [legacy](../../tree/legacy). Their monthly panels and forecast files are unnecessary for this workflow.
@@ -17,15 +29,19 @@ Run only [FSBI_Inflation_Trading_Pipeline.ipynb](FSBI_Inflation_Trading_Pipeline
 
 ### Setup and monthly refresh
 
-1. From the repository root, using Python 3.10 or newer, create a virtual environment, install `requirements.txt` and launch `jupyter lab` in that environment.
+1. From the repository root, using Python 3.10 or newer, create a virtual environment, install `requirements.txt` and launch `python -m jupyterlab` in that environment.
 2. Set `FRED_API_KEY` in the environment or root `.env`. For a refresh, replace `Data/Non Inflation Adjusted.csv` with the new nominal Fiserv export. The setup cell also discovers and reports the optional `Data/Inflation Adjusted.csv`. The reviewed pipeline constructs its FSBI features from the nominal file.
 3. Optionally provide `Data/fsbi_release_dates.csv` with `month` (YYYY-MM reference month) and `release_date`. This feeds the observation cutoff and event calendar. Missing entries fall back to the sixth of the following month. For missing Yahoo symbols, the price loader can use `Data/prices/<TICKER>.csv` with date and close.
 4. Restart the kernel and run `FSBI_Inflation_Trading_Pipeline.ipynb` in order. Use `FAST=True` for a reduced-computation smoke run and `FAST=False` for research reporting. The newest nominal FSBI month drives the live forecast. `RUN_HOLDOUT=False` is the default and keeps selection statistics in the design window before March 2025.
-5. Check the forecast month, source coverage, release schedule and exports. Launch `streamlit run dashboard/app.py` from the root. For a custom path set `FSBI_DASH_DATA` or `FSBI_DASH_DIR`, or use the app's data folder setting. Serve or copy the completed dashboard directory together when updating an existing deployment.
+5. Check the forecast month, source coverage, release schedule and exports. Launch `python -m streamlit run dashboard/app.py` from the root. For a custom path set `FSBI_DASH_DATA` or `FSBI_DASH_DIR`, or use the app's data folder setting. Serve or copy the completed dashboard directory together when updating an existing deployment.
+
+Setting `RUN_HOLDOUT=True` pools later months into the design sample. Label this run as a refit. Those months no longer provide an independent test. Fast mode reduces computation and can change model results.
 
 ### Verify a refresh
 
 Compare the latest month in the nominal CSV with the notebook's reported coverage. Confirm that the dashboard opens and its forecast month matches the run. If the app reports missing data, check section 7 for errors and verify that the selected directory contains both `fsbi.csv` and `meta.json`. If results look stale, check the folder overrides, cache timestamps and any download warnings before interpreting them. Refresh the browser after replacing the whole bundle.
+
+Check the latest rows of `fsbi_macro_dataset.csv` against the input month. Use `data_dictionary.csv` to interpret the fields. Open all five dashboard pages and the error workbook. Check official release dates before investigating missing actuals.
 
 ### Processing and lineage
 
@@ -35,6 +51,7 @@ Compare the latest month in the nominal CSV with the notebook's reported coverag
 | 2 and 4, exploratory and economic tests | FSBI trends, sector/component and region/CPI tests, demand-pull and supply-squeeze measures, activity relationships and a high-inflation flag → model diagnostics, strategy inputs and dashboard research tables. |
 | 3, forecasting | Walk-forward fits and feature blocks → out-of-sample predictions, model scores, ablation and anchor tests, feature importance and online model selection. The selected forecasts feed the live cards and inflation-dependent strategies. |
 | 5, trading and portfolios | Selected forecasts, benchmark expectations, FSBI signals and event prices → strategy positions, daily paths, per-trade and monthly returns, leaderboard, portfolio allocations and Monte Carlo outputs. |
+| 6, findings | Read the interpretation alongside sections 2?5. Check quoted figures against the latest run. |
 | 7, dashboard export | In-memory results → `Data/processed/dashboard/`. Streamlit reads this directory independently of the kernel. |
 | 8, forecast and trade errors | Forecasts + observed first prints and simulated + realized strategy returns → `Data/processed/prediction_errors/`. These files support offline research review. |
 
@@ -98,3 +115,11 @@ MoM means month-over-month, YoY means year-over-year, and pp means percentage po
 ## Reproducing a research result
 
 Record the branch and commit, source file names and dates, API/cache retrieval vintage, dependency versions, notebook settings, decision date convention, evaluation cutoffs and the exact output or notebook section cited. Keep the tracked baseline inputs separate from any refreshed run. Pre-launch FSBI history predates the first public release on January 9, 2024, so use the since-launch diagnostics when evaluating historical availability. Across branches, check whether inflation uses first prints or revised levels, whether a Kalshi comparator has real quotes or a fallback, and whether a backtest reports decimal asset returns or dollar contract P&L. Availability and missingness can change the overlap sample even when two tables name the same target and model.
+
+## Before you push
+
+1. Confirm the branch in GitHub Desktop. Use `main` for active work and `legacy` for archive maintenance.
+2. Review each file in **Changes** or run `git status --short` and `git diff --stat`. Separate notebook source fixes from execution counts, saved charts, temporary settings and kernel metadata. Check outputs and tracebacks for credentials and local paths.
+3. Exclude `.env`, keys, logs, `.venv/`, `venv/`, checkpoints, `Data/cache/` and `Data/processed/`. Review manual prices and release calendars before sharing.
+4. The two raw CSVs are already tracked. For routine analysis leave changed CSVs unselected. For an authorized baseline update document the source, coverage dates, adjustment choice and validation results.
+5. Record whether validation used fast or full settings. Share reviewed dashboard exports separately through an approved location. Keep the entire folder together so the metadata and charts describe the same run.
