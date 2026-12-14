@@ -4,3 +4,6 @@ data/Data_InflationAdjusted.csv
 __pycache__/
 .ipynb_checkpoints/
 .DS_Store
+eda/data/
+Data/Non Inflation Adjusted.csv
+.venv/

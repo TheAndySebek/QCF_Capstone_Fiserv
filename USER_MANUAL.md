@@ -1,8 +1,28 @@
-# Fiserv Small Business Index research manual
+# Legacy FSBI research manual
 
-This repository develops monthly inflation forecasts and trading research from the Fiserv Small Business Index (FSBI). Use the branch that produced the artifact you want to study. Several branches write files with identical names and different schemas.
+For monthly updates use the [current manual](../../blob/main/USER_MANUAL.md). The workflows here are independent of the current pipeline.
 
-## Branch and workflow index
+## Cleveland nowcast experiments
+
+These are the archived copies from commit `eaec01a`. Install the dependencies listed in [main requirements](../../blob/main/requirements.txt), set `FRED_API_KEY` in the root `.env` and copy the nominal Fiserv export from main into `Data/Non Inflation Adjusted.csv` on legacy. Run from `eda/`. The first notebook reads the shared `../Data/Non Inflation Adjusted.csv`. Paths in the table are relative to `eda/`. Regenerate all outputs in order whenever the nominal input changes.
+
+**Run order** is `01_phase1-2_data_prep_eda.ipynb` → `02_phase3_models.ipynb` → `Research and Trading Implementations.ipynb`.
+
+| Producer | Writes | Consumer and meaning |
+| --- | --- | --- |
+| Phase 1–2 prep/EDA | `data/processed/integrated_monthly.csv` | Phase 3 and the trading notebook. Contains national FSBI, sector/state breadth, aligned macro levels, FSBI SA log MoM changes, inflation growth, Cleveland nowcast snapshots, release dates, first prints, surprises and YoY bridge inputs. |
+| Phase 1–2 prep/EDA | `data/processed/data_dictionary.csv` | Human interpretation of the panel. Includes source and base series, transformation, breadth universe, coverage, monthly aggregation, retrieval timestamp and availability. |
+| Phase 3, Track A | `data/processed/runs_a.pkl`, `data/processed/runs_a_yoy.pkl` | Trading notebook reads outright predictions by target and model for MoM and YoY. |
+| Phase 3, Track B | `data/processed/runs_b.pkl`, `data/processed/runs_b_yoy.pkl` | Later trading cells load surprise predictions and add the nowcast back to obtain expected inflation. |
+| Trading notebook | `data/processed/kalshi_ladder.csv`, `data/processed/kalshi_implied.csv` | Strike-level prices and derived monthly expectations, reloaded by the same notebook. Raw API responses are cached under `data/cache/kalshi/`. |
+
+The prep notebook models headline CPI, core CPI and core PCE. Columns ending in `_nowcast_fsbi` reflect the FSBI cutoff and `_nowcast_final` use later pre-release information. The surprise target is first print minus the corresponding nowcast. The YoY bridge uses separate CPI and core PCE conventions, with CPI based on NSA YoY and the core PCE first-print calculation drawing on vintages. Inspect the bridge inputs before substituting another inflation series.
+
+Phase 3 builds macro features as known at the modeled decision date where vintage data are used. It expands the training window from a minimum of 24 months and compares baseline, sparse linear, tree and time-series models. The design cutoff is March 2025 and the COVID exclusion is March 2020 through June 2021. Trading uses pre-holdout predictions, defaults to `Lasso (wide, ≤5)` for outright CPI and uses `ARIMAX(1,0,1)` in the surprise-contract experiments. The Kalshi build starts in 2022 and its quote rules include a minimum strike count and a spread test. Use `REFRESH_KALSHI` to explicitly rebuild the derived files. Backtests, bootstrap or permutation diagnostics, spread simulations and plots are primarily notebook outputs.
+
+## Historical snapshots
+
+Use the [archive index](README.md) to open the commit corresponding to a former branch. The original instructions below apply within those snapshots. Several versions write files with identical names and different schemas.
 
 | GitHub branch and reviewed revision | Research workflow | Primary deliverable |
 | --- | --- | --- |

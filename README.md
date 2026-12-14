@@ -1,6 +1,6 @@
 # Legacy research archive
 
-**Use [main](../../tree/main) for current development and monthly refreshes.** This branch retains the original main files and the history of all five former branches. The original [manual](USER_MANUAL.md) describes historical workflows. Its branch names refer to the revisions below.
+**Use [main](../../tree/main) for current development and monthly refreshes.** This branch retains the original main files and the history of all five former branches. Browse the archived [EDA and trading notebooks](eda/) here. The [archive manual](USER_MANUAL.md) covers their setup and the historical workflows below. None are prerequisites for main.
 
 | Former branch | Preserved commit | Contents |
 | --- | --- | --- |
@@ -18,8 +18,7 @@ git worktree add --detach ../fiserv-reit a0b8164
 
 Keep historical outputs in that directory. The original setup notes below apply to the old main workflow.
 
-## QCF_Capstone_Fiserv
-# Data
+## Original data prep inputs
 
 The two Fiserv FSBI exports are not tracked in this repo. Download from
 the project Teams channel (GT login required):
