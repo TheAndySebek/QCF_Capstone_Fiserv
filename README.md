@@ -1,3 +1,23 @@
+# Legacy research archive
+
+**Use [main](../../tree/main) for current development and monthly refreshes.** This branch retains the original main files and the history of all five former branches. The original [manual](USER_MANUAL.md) describes historical workflows. Its branch names refer to the revisions below.
+
+| Former branch | Preserved commit | Contents |
+| --- | --- | --- |
+| main | 6673ddd | Original preparation notebook and manual |
+| New-Macro-Data | 958b5cc | Expanded macro panel |
+| eda-cleveland-nowcast | d8cc11d | Vintage-aware EDA and models |
+| REIT | a0b8164 | Strategy notebooks, papers and earlier dashboard |
+| fsbi-pipeline | ee30e44 | Pipeline before consolidation |
+
+From a full clone, inspect any snapshot in a separate directory. Substitute the commit above for the version you need.
+
+```sh
+git worktree add --detach ../fiserv-reit a0b8164
+```
+
+Keep historical outputs in that directory. The original setup notes below apply to the old main workflow.
+
 ## QCF_Capstone_Fiserv
 # Data
 
