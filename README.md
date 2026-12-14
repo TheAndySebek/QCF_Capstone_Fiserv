@@ -14,9 +14,9 @@ This project tests whether monthly Fiserv Small Business Index (FSBI) sales and 
 
 ## Set up locally
 
-From the repository root with Python 3.10 or newer, create an environment with `python -m venv .venv`. Activate it with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS or Linux.
+From the repository root with Python 3.13, create an environment with `python -m venv .venv`. Activate it with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS or Linux.
 
-Install packages with `python -m pip install -r requirements.txt`.
+Install the tested versions with `python -m pip install -r requirements.txt`. Run `python -m pip check` and select this same environment as the notebook kernel. To confirm the kernel version, run `import pandas as pd; print(pd.__version__)` in a scratch cell. Expect `3.1.2`.
 
 ## Run the pipeline
 

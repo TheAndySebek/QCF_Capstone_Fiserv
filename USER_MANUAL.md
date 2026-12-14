@@ -29,7 +29,7 @@ Run only [FSBI_Inflation_Trading_Pipeline.ipynb](FSBI_Inflation_Trading_Pipeline
 
 ### Setup and monthly refresh
 
-1. From the repository root, using Python 3.10 or newer, create a virtual environment, install `requirements.txt` and launch `python -m jupyterlab` in that environment.
+1. From the repository root, using Python 3.13, create a virtual environment, install `requirements.txt` and launch `python -m jupyterlab` in that environment.
 2. Set `FRED_API_KEY` in the environment or root `.env`. For a refresh, replace `Data/Non Inflation Adjusted.csv` with the new nominal Fiserv export. The setup cell also discovers and reports the optional `Data/Inflation Adjusted.csv`. The reviewed pipeline constructs its FSBI features from the nominal file.
 3. Optionally provide `Data/fsbi_release_dates.csv` with `month` (YYYY-MM reference month) and `release_date`. This feeds the observation cutoff and event calendar. Missing entries fall back to the sixth of the following month. For missing Yahoo symbols, the price loader can use `Data/prices/<TICKER>.csv` with date and close.
 4. Restart the kernel and run `FSBI_Inflation_Trading_Pipeline.ipynb` in order. Use `FAST=True` for a reduced-computation smoke run and `FAST=False` for research reporting. The newest nominal FSBI month drives the live forecast. `RUN_HOLDOUT=False` is the default and keeps selection statistics in the design window before March 2025.
