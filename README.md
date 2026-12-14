@@ -18,20 +18,15 @@ git worktree add --detach ../fiserv-reit a0b8164
 
 Keep historical outputs in that directory. The original setup notes below apply to the old main workflow.
 
-## Original data prep inputs
+## Choose an archive workflow
 
-The two Fiserv FSBI exports are not tracked in this repo. Download from
-the project Teams channel (GT login required):
+| Question | Where to look |
+| --- | --- |
+| How was the original monthly panel built? | [Original prep notebook](01_data_prep.ipynb) and the [historical manual](USER_MANUAL.md#historical-snapshots). This version expects `data/Data_Nominal.csv` and `data/Data_InflationAdjusted.csv`. |
+| How did the Cleveland nowcast and trading experiments work? | [Archived EDA sequence](USER_MANUAL.md#cleveland-nowcast-experiments). These copies use `Data/Non Inflation Adjusted.csv`. |
+| Where are the ETF prototypes and papers? | Open the REIT revision using the worktree example above. |
 
-[Fiserv Data Files](https://gtvault.sharepoint.com/:f:/s/QCFCapstoneProject/IgBJhMusrtuSR48CSwET4j6fAWIUO6DxhJSeRxZtfM3qBWE?e=EJ1Bui)
-
-Place them in `data/` before running any notebooks:
-- `data/Data_Nominal.csv`
-- `data/Data_InflationAdjusted.csv`
-
-If you need to re-download from source: https://fsbi.fiservapps.com  
-(Get Data → Select specific data (but then select all data types) → Jan 2019 to latest →  
-both SA and NSA checked → two downloads, Inflation Adjusted off then on)
+Use the [current download instructions](../../blob/main/README.md#update-the-data), then apply the filenames for your chosen revision. Keep each run separate. Commit only intentional archive maintenance here. Leave downloaded inputs, refreshed panels, credentials and generated results out of commits.
 
 Teams from previous cohorts have provided their deliverables.
 Their GitHub repos are linked below.

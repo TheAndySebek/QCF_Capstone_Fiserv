@@ -2,6 +2,12 @@
 
 For monthly updates use the [current manual](../../blob/main/USER_MANUAL.md). The workflows here are independent of the current pipeline.
 
+## Using this archive
+
+Choose one workflow from the [archive index](README.md). The EDA copies below have different input paths from the original branch snapshots. In the historical sections, `main` means the original preparation workflow. The revision IDs identify the code reviewed at the time and can precede the final branch tips.
+
+Record the commit, source vintage, evaluation window and units before comparing results. Regenerate forecast files in the same workflow that consumes them. Keep historical outputs separate from the current dashboard.
+
 ## Cleveland nowcast experiments
 
 These are the archived copies from commit `eaec01a`. Install the dependencies listed in [main requirements](../../blob/main/requirements.txt), set `FRED_API_KEY` in the root `.env` and copy the nominal Fiserv export from main into `Data/Non Inflation Adjusted.csv` on legacy. Run from `eda/`. The first notebook reads the shared `../Data/Non Inflation Adjusted.csv`. Paths in the table are relative to `eda/`. Regenerate all outputs in order whenever the nominal input changes.
@@ -121,7 +127,7 @@ Install `dashboard/requirements.txt` for the app and install the notebook depend
 4. Restart the kernel and run `FSBI_Inflation_Trading_Pipeline.ipynb` in order. Use `FAST=True` for a reduced-computation smoke run and `FAST=False` for research reporting. The newest nominal FSBI month drives the live forecast. `RUN_HOLDOUT=False` is the default and keeps selection statistics in the design window before March 2025.
 5. Check the forecast month, source coverage, release schedule and exports. Launch `streamlit run dashboard/app.py` from the root. For a custom path set `FSBI_DASH_DATA` or `FSBI_DASH_DIR`, or use the app's data folder setting. Serve or copy the completed dashboard directory together when updating an existing deployment. `README.txt` contains a placeholder for the hosted URL.
 
-With the export path set to an absolute path, the smoke test runs from `dashboard/` using `python test_app.py`. It drives Streamlit pages and strategy controls and checks charts for usable data.
+For a manual check, open the dashboard pages and verify that the charts and strategy controls respond to the selected export.
 
 ### Processing and lineage
 
@@ -182,3 +188,7 @@ Signed errors here use forecast minus actual. Trade APE is computed only when th
 Record the branch and commit, source file names and dates, API/cache retrieval vintage, dependency versions, notebook settings, decision date convention, evaluation cutoffs and the exact output or notebook section cited. Keep the tracked baseline inputs separate from any refreshed run. Pre-launch FSBI history predates the first public release on January 9, 2024, so use the since-launch diagnostics when evaluating historical availability. Across branches, check whether inflation uses first prints or revised levels, whether a Kalshi comparator has real quotes or a fallback, and whether a backtest reports decimal asset returns or dollar contract P&L. Availability and missingness can change the overlap sample even when two tables name the same target and model.
 
 This reference was checked against the code and tracked artifacts at the listed branch revisions. Notebook reruns and dashboard runtime tests were outside the documentation verification.
+
+## Archive maintenance
+
+Use a separate worktree for reproductions. Historical snapshots can track files under `Data/processed/`. Review the diff even when generated files are ignored on the current branch. Exclude regenerated panels, model files, caches, credentials and notebook execution changes. Keep new development and monthly refresh instructions on [main](../../tree/main).
